@@ -28,7 +28,7 @@ tasks.named('bootJar') {
 // Also covers the earlier CVE-2026-43512, CVE-2026-41293, CVE-2026-43515,
 // CVE-2026-34483, CVE-2026-34486, CVE-2026-34487 fixed in 10.1.54/10.1.55.
 // Remove once Spring Boot ships with Tomcat >= 10.1.61.
-ext['tomcat.version'] = '10.1.61'
+ext['tomcat.version'] = '10.1.62'
 
 // Override Jackson to 2.21.6 for CVE-2026-59889 / GHSA-mhm7-754m-9p8w
 // (@JsonView bypass for creator properties with @JsonTypeInfo(include=As.EXTERNAL_PROPERTY),
