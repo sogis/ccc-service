@@ -19,7 +19,9 @@ tasks.named('bootJar') {
     archiveFileName = 'ccc-service.jar'
 }
 
-// Override Tomcat to 10.1.61 for CVE-2026-86350 (fixed in 10.1.60; 10.1.61 is the current release) and, via 10.1.59,
+// Override Tomcat to 10.1.63 for CVE-2026-133325 (cluster TLS 1.3 + TLS-PSK peer not validated, 9.8;
+// affects only 10.1.62; this app uses no Tomcat clustering, so it isn't reachable), for
+// CVE-2026-86350 (fixed in 10.1.60) and, via 10.1.59,
 // CVE-2026-65905 (DIGEST auth replay bypass, 9.8),
 // CVE-2026-65182 (security constraint bypass via declaration order, 9.1) and
 // CVE-2026-68525 (FORM auth bypass of POST-only constraint, 9.1) - all fixed
@@ -27,16 +29,20 @@ tasks.named('bootJar') {
 // the first Maven Central release that includes the fix.
 // Also covers the earlier CVE-2026-43512, CVE-2026-41293, CVE-2026-43515,
 // CVE-2026-34483, CVE-2026-34486, CVE-2026-34487 fixed in 10.1.54/10.1.55.
-// Remove once Spring Boot ships with Tomcat >= 10.1.61.
-ext['tomcat.version'] = '10.1.61'
+// Remove once Spring Boot ships with Tomcat >= 10.1.63.
+ext['tomcat.version'] = '10.1.63'
 
-// Override Jackson to 2.21.6 for CVE-2026-59889 / GHSA-mhm7-754m-9p8w
+// Override Jackson to 2.21.10 for CVE-2026-110879 (polymorphic type validation bypass via
+// generic type arguments, 9.8; fixed in 2.21.8): this app uses plain ObjectMapper instances
+// without default typing or @JsonTypeInfo, so the vulnerable path isn't reachable, but pin
+// the fixed version anyway.
+// Also covers CVE-2026-59889 / GHSA-mhm7-754m-9p8w
 // (@JsonView bypass for creator properties with @JsonTypeInfo(include=As.EXTERNAL_PROPERTY),
 // 6.5): this app uses neither @JsonView nor @JsonTypeInfo, so the vulnerable
 // path isn't reachable, but pin the fixed version anyway.
 // Also covers the earlier CVE-2026-54513 fixed in 2.21.4.
-// Remove once Spring Boot ships with jackson-bom >= 2.21.6.
-ext['jackson-bom.version'] = '2.21.7'
+// Remove once Spring Boot ships with jackson-bom >= 2.21.8.
+ext['jackson-bom.version'] = '2.21.10'
 
 // Override Spring Framework to 6.2.19 for CVE-2026-41842 (DoS via versioned
 // static resources, 7.5), CVE-2026-41841 (info disclosure via static resources,
@@ -137,6 +143,8 @@ tasks.register('smokeTest', Test) {
 
 tasks.register('jardist', Copy) {
     from tasks.named('bootJar')
+    // OpenVEX CVE assessment, baked into the image (see docker/Dockerfile)
+    from file('docs/security/ccc-service.openvex.json')
     into file('docker/ccc')
 }
 
@@ -200,7 +208,7 @@ tasks.register('pushLatestImage', Exec) {
 }
 
 tasks.register('pushImage', Exec) {
-    dependsOn pushLatestImage
+    //dependsOn pushLatestImage
     def buildident = buildIdent()
     commandLine 'docker', 'push', "sogis/ccc-service:$buildident"
 }
