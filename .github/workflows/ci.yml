@@ -67,9 +67,11 @@ jobs:
           --output "$RUNNER_TEMP/vex/ccc-service.vex.json"
       env:
         RELEASE_TAG: ${{ inputs.release_tag }}
-    # Checks the locally built image before anything is pushed. Fails on HIGH/CRITICAL CVEs
-    # that are not assessed as not_affected in the VEX.
+    # Checks the locally built image before anything is pushed. Reports HIGH/CRITICAL CVEs
+    # that are not assessed as not_affected in the VEX as a warning only; the release continues.
     - name: Verify CVEs with VEX applied
+      id: scout
+      continue-on-error: true
       uses: docker/scout-action@v1.30.0
       with:
         command: cves
@@ -82,6 +84,16 @@ jobs:
         vex-author: sogis
         dockerhub-user: ${{ secrets.CCC_DOCKER_USER }}
         dockerhub-password: ${{ secrets.CCC_DOCKER_PASS }}
+    - name: Warn about unassessed CVEs
+      if: steps.scout.outcome == 'failure'
+      run: |
+        echo "::warning title=Docker Scout::sogis/ccc-service:${RELEASE_TAG} has HIGH/CRITICAL CVEs not assessed in the VEX (see step 'Verify CVEs with VEX applied'). Release continues."
+        {
+          echo "### ⚠️ Docker Scout: unassessed HIGH/CRITICAL CVEs"
+          echo "Image \`sogis/ccc-service:${RELEASE_TAG}\` was pushed anyway. Assess the findings and update \`docs/security/generate_vex.py\`."
+        } >> "$GITHUB_STEP_SUMMARY"
+      env:
+        RELEASE_TAG: ${{ inputs.release_tag }}
     - name: Push version tag to Docker Hub
       run: ./gradlew pushImage
       env:

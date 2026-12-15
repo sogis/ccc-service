@@ -15,7 +15,8 @@ Workflow for a new finding:
 
 On release, the CI workflow regenerates the VEX with additional image-specific product ids
 (--product pkg:docker/sogis/ccc-service@<tag>, without subcomponents), checks the image with
-'docker scout cves --vex-location' and fails on HIGH/CRITICAL CVEs that are not assessed here. Docker Scout only honours "not_affected" (not "fixed") and only accepts VEX authors passed
+'docker scout cves --vex-location' and emits a warning (without failing the release) on HIGH/CRITICAL CVEs
+that are not assessed here. Docker Scout only honours "not_affected" (not "fixed") and only accepts VEX authors passed
 via --vex-author (default: Docker employees only).
 
 Because the statements are not tied to an image, a "not_affected" justification must not
