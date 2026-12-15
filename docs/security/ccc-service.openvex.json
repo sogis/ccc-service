@@ -4,10 +4,28 @@
   "author": "sogis",
   "role": "Product maintainer",
   "timestamp": "2026-11-24T00:00:00Z",
-  "last_updated": "2026-11-24T11:59:34Z",
-  "version": 7,
+  "last_updated": "2026-12-15T13:44:56Z",
+  "version": 8,
   "tooling": "docs/security/generate_vex.py",
   "statements": [
+    {
+      "vulnerability": {
+        "name": "CVE-2026-133325"
+      },
+      "timestamp": "2026-12-15T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.apache.tomcat.embed/tomcat-embed-core"
+            }
+          ]
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Cluster TLS 1.3 + TLS-PSK does not validate the peer; affects only 10.1.62, fixed in 10.1.63 (pinned via ext['tomcat.version']). The embedded Tomcat is not clustered in any case."
+    },
     {
       "vulnerability": {
         "name": "CVE-2026-86350"
@@ -344,6 +362,28 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-59281",
+        "aliases": [
+          "GHSA-549f-4rpc-3rw9"
+        ]
+      },
+      "timestamp": "2026-12-15T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/org.springframework/spring-web"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "vulnerable_code_not_in_execute_path",
+      "impact_statement": "Reflected XSS when field errors of an HTML-escaping Errors instance are rendered via the no-argument Errors.getFieldErrors()/getFieldError(). The application does no MVC data binding to rendered views: no BindingResult/Errors parameters, no form controllers, no template engine or JSP; the only controller (StatusPage) is a @RestController returning text/plain. Affects 6.2.0-6.2.19; fixed for 6.2.x only in 6.2.20 (Spring Enterprise Support only), open-source fix in 7.0.9 (Spring Boot 4). Grype/NVD lists CVSS 9.8; Spring rates it MEDIUM (CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N)."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-47890",
         "aliases": [
           "GHSA-j9f9-w8pj-32f8"
@@ -384,6 +424,24 @@
       ],
       "status": "fixed",
       "status_notes": "@JsonView bypass; fixed in 2.21.6 (pinned via ext['jackson-bom.version']). The application uses neither @JsonView nor @JsonTypeInfo."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-110879"
+      },
+      "timestamp": "2026-12-15T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service",
+          "subcomponents": [
+            {
+              "@id": "pkg:maven/com.fasterxml.jackson.core/jackson-databind"
+            }
+          ]
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Polymorphic type validation bypass via generic type arguments; fixed in 2.21.8 (build pins 2.21.10 via ext['jackson-bom.version']). The application uses plain ObjectMapper instances without default typing or @JsonTypeInfo."
     },
     {
       "vulnerability": {
@@ -700,6 +758,108 @@
     },
     {
       "vulnerability": {
+        "name": "CVE-2026-84785"
+      },
+      "timestamp": "2026-12-15T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/openssl"
+            },
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "QUIC stream reassembly memory exhaustion; fixed in openssl 3.5.10-r0. Picked up by 'apk upgrade --no-cache' in docker/Dockerfile. The application does not use system OpenSSL in any case (JVM uses JSSE)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-120666"
+      },
+      "timestamp": "2026-12-15T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/openssl"
+            },
+            {
+              "@id": "pkg:apk/alpine/libcrypto3"
+            },
+            {
+              "@id": "pkg:apk/alpine/libssl3"
+            }
+          ]
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "AES-SIV AAD after plaintext not authenticated; fixed in openssl 3.5.10-r0. Picked up by 'apk upgrade --no-cache' in docker/Dockerfile. The application does not use system OpenSSL in any case (JVM uses JSSE)."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-134703"
+      },
+      "timestamp": "2026-12-15T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libexpat"
+            }
+          ]
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in expat 2.11.0-r0. Picked up by 'apk upgrade --no-cache' in docker/Dockerfile."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-124317"
+      },
+      "timestamp": "2026-12-15T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libexpat"
+            }
+          ]
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in expat 2.11.0-r0. Picked up by 'apk upgrade --no-cache' in docker/Dockerfile."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-128241"
+      },
+      "timestamp": "2026-12-15T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/libexpat"
+            }
+          ]
+        }
+      ],
+      "status": "fixed",
+      "status_notes": "Fixed in expat 2.11.0-r0. Picked up by 'apk upgrade --no-cache' in docker/Dockerfile."
+    },
+    {
+      "vulnerability": {
         "name": "CVE-2026-4738"
       },
       "timestamp": "2026-11-24T00:00:00Z",
@@ -812,6 +972,31 @@
       "status": "not_affected",
       "justification": "vulnerable_code_not_in_execute_path",
       "impact_statement": "Request-line injection in BusyBox wget: wget is never invoked. The only busybox use at runtime is ash parsing the shell-form CMD once at startup before 'exec java' replaces it; ash is not the vulnerable component."
+    },
+    {
+      "vulnerability": {
+        "name": "CVE-2026-140044"
+      },
+      "timestamp": "2026-12-15T00:00:00Z",
+      "products": [
+        {
+          "@id": "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service",
+          "subcomponents": [
+            {
+              "@id": "pkg:apk/alpine/busybox"
+            },
+            {
+              "@id": "pkg:apk/alpine/busybox-binsh"
+            },
+            {
+              "@id": "pkg:apk/alpine/ssl_client"
+            }
+          ]
+        }
+      ],
+      "status": "not_affected",
+      "justification": "component_not_present",
+      "impact_statement": "busybox-extras-openrc starts BusyBox httpd as root with / as document root. Neither busybox-extras nor OpenRC is installed in the image and no httpd is started; the container only runs the JVM. (Fixed for Alpine 3.24 in busybox 1.37.0-r32.)"
     },
     {
       "vulnerability": {

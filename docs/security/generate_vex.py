@@ -39,6 +39,7 @@ args = ap.parse_args()
 PROD = "pkg:oci/ccc-service?repository_url=index.docker.io/sogis/ccc-service"
 NOW = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 ASSESSED = "2026-11-24T00:00:00Z"  # default statement timestamp; pass ts=... for later assessments
+DEC15 = "2026-12-15T00:00:00Z"
 
 def mvn(g, a): return f"pkg:maven/{g}/{a}"
 def apk(*names): return [f"pkg:apk/alpine/{n}" for n in names]
@@ -75,6 +76,8 @@ def na(cve, subs, impact, aliases=(), ts=ASSESSED, justification="vulnerable_cod
 
 # --- Tomcat (version override ext['tomcat.version'] in build.gradle)
 P=" build.gradle pins tomcat-embed-core >= 10.1.61 via ext['tomcat.version']."
+fixed("CVE-2026-133325",TC,"Cluster TLS 1.3 + TLS-PSK does not validate the peer; affects only 10.1.62, fixed in 10.1.63"
+      " (pinned via ext['tomcat.version']). The embedded Tomcat is not clustered in any case.",ts=DEC15)
 fixed("CVE-2026-86350",TC,"Fixed in Tomcat 10.1.60."+P)
 for c,d in [("CVE-2026-65905","DIGEST auth replay bypass"),("CVE-2026-65182","Security constraint bypass via declaration order"),("CVE-2026-68525","FORM auth bypass of POST-only constraint")]:
     fixed(c,TC,f"{d}; fixed upstream in 10.1.58 (first Maven Central release: 10.1.59)."+P)
@@ -99,6 +102,11 @@ na("CVE-2026-47884",SMVC,"XsltView SSRF/RCE. Requires an XsltView used for view 
    " renders is the whitelabel error page (a fixed, non-XSLT view); the default '/**' static-resource mapping serves"
    " resources, not views."+SPRING_NOFIX.format("MEDIUM (CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:L/I:N/A:N)"),
    aliases=["GHSA-pc63-qcmh-9cmg"])
+na("CVE-2026-59281",SW,"Reflected XSS when field errors of an HTML-escaping Errors instance are rendered via the"
+   " no-argument Errors.getFieldErrors()/getFieldError(). The application does no MVC data binding to rendered views: no"
+   " BindingResult/Errors parameters, no form controllers, no template engine or JSP; the only controller (StatusPage) is a"
+   " @RestController returning text/plain."+SPRING_NOFIX.format("MEDIUM (CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N)"),
+   aliases=["GHSA-549f-4rpc-3rw9"],ts=DEC15)
 na("CVE-2026-47890",SMVC,"SSE stream corruption with view fragments. Requires sending view fragments over"
    " Server-Sent Events with attacker-controlled data. The application uses no SSE (no SseEmitter, ServerSentEvent,"
    " text/event-stream), no view fragments and no WebFlux; messages are relayed over WebSocket only."
@@ -107,6 +115,9 @@ na("CVE-2026-47890",SMVC,"SSE stream corruption with view fragments. Requires se
 # --- Jackson, Micrometer, Log4j, Logback
 fixed("CVE-2026-59889",JK,"@JsonView bypass; fixed in 2.21.6 (pinned via ext['jackson-bom.version']). The application uses neither @JsonView nor @JsonTypeInfo.",
       aliases=["GHSA-mhm7-754m-9p8w"])
+fixed("CVE-2026-110879",JK,"Polymorphic type validation bypass via generic type arguments; fixed in 2.21.8 (build pins"
+      " 2.21.10 via ext['jackson-bom.version']). The application uses plain ObjectMapper instances without default typing"
+      " or @JsonTypeInfo.",ts=DEC15)
 fixed("CVE-2026-54513",JK,"Fixed in Jackson 2.21.4 (pinned via ext['jackson-bom.version']).")
 fixed("CVE-2026-40984",MM,"HTTP server instrumentation DoS; reachable via actuator auto-instrumentation. Fixed in Micrometer 1.15.12 (pinned via ext['micrometer.version']).")
 na("CVE-2026-40983",MM,"gRPC server instrumentation DoS: no gRPC library is on the classpath and the application exposes no gRPC server.")
@@ -122,6 +133,10 @@ for c in ("CVE-2026-63073","CVE-2026-75803","CVE-2026-63076","CVE-2026-63072","C
 fixed("CVE-2026-34182",OSSL,"CMS AuthEnvelopedData authentication bypass; fixed in openssl 3.5.7-r0 (Alpine secdb)."+A+" The application does not use OpenSSL CMS in any case (JVM uses JSSE).")
 for c,fx in (("CVE-2026-66046","2.8.4-r0"),("CVE-2026-76641","2.8.4-r0"),("CVE-2026-115506","2.10.0-r0")):
     fixed(c,apk("libexpat"),f"Fixed in expat {fx}."+A)
+for c,d in (("CVE-2026-84785","QUIC stream reassembly memory exhaustion"),("CVE-2026-120666","AES-SIV AAD after plaintext not authenticated")):
+    fixed(c,OSSL,f"{d}; fixed in openssl 3.5.10-r0."+A+" The application does not use system OpenSSL in any case (JVM uses JSSE).",ts=DEC15)
+for c in ("CVE-2026-134703","CVE-2026-124317","CVE-2026-128241"):
+    fixed(c,apk("libexpat"),"Fixed in expat 2.11.0-r0."+A,ts=DEC15)
 fixed("CVE-2026-4738",apk("zlib"),"Fixed in zlib 1.4-r0."+A)
 fixed("CVE-2026-111497",apk("brotli-libs"),"Fixed in brotli 1.2.1-r0."+A)
 fixed("CVE-2026-25646",apk("libpng"),"Fixed in libpng 1.6.55-r0."+A)
@@ -129,6 +144,9 @@ fixed("CVE-2026-40930",apk("libpng"),"Fixed in libpng 1.6.58-r1 (Alpine 3.24)."+
 fixed("CVE-2026-23865",apk("freetype"),"Originally reported against freetype 2.14.1-r0. The Alpine secdb lists no affected freetype version for Alpine 3.24 and scanners no longer report it from freetype 2.14.3-r0 on."+A+" (The JRE is Eclipse Temurin, not the Alpine openjdk25 package that the secdb also lists.)")
 # --- Alpine base image: not affected (version-independent: the component is never executed)
 na("CVE-2025-60876",BB,"Request-line injection in BusyBox wget: wget is never invoked. The only busybox use at runtime is ash parsing the shell-form CMD once at startup before 'exec java' replaces it; ash is not the vulnerable component.")
+na("CVE-2026-140044",BB,"busybox-extras-openrc starts BusyBox httpd as root with / as document root. Neither"
+   " busybox-extras nor OpenRC is installed in the image and no httpd is started; the container only runs the JVM."
+   " (Fixed for Alpine 3.24 in busybox 1.37.0-r32.)",ts=DEC15,justification="component_not_present")
 na("CVE-2016-2781",CU,"chroot --userspec TIOCSTI escape: chroot is never invoked; the container runs only the JVM as non-root uid 1001.")
 na("CVE-2026-56392",CU,"Heap overflow in coreutils unexpand: unexpand is never invoked; the container runs only the JVM.")
 na("CVE-2026-56391",CU,"Out-of-bounds read in coreutils uniq -w: uniq is never invoked; the container runs only the JVM.")
